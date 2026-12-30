@@ -1159,6 +1159,8 @@ class Preview1:
             return [self.ERRNO_BADF]
         if self.help_perm(args[0], self.RIGHTS_PATH_OPEN):
             return [self.ERRNO_NOTCAPABLE]
+        if args[4] & self.OFLAGS_CREAT and self.help_perm(args[0], self.RIGHTS_PATH_CREATE_FILE):
+            return [self.ERRNO_NOTCAPABLE]
         mems = m.store.mems[m.stack.frame[-1].module.mems[0]]
         file = self.fd[args[0]]
         name = mems.get(args[2], args[3]).decode()
