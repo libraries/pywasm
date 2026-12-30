@@ -1159,10 +1159,12 @@ class Preview1:
             return [self.ERRNO_BADF]
         if self.help_perm(args[0], self.RIGHTS_PATH_OPEN):
             return [self.ERRNO_NOTCAPABLE]
+        file = self.fd[args[0]]
         if args[4] & self.OFLAGS_CREAT and self.help_perm(args[0], self.RIGHTS_PATH_CREATE_FILE):
             return [self.ERRNO_NOTCAPABLE]
+        if (args[5] | args[6]) & ~file.wasm_rights_root:
+            return [self.ERRNO_NOTCAPABLE]
         mems = m.store.mems[m.stack.frame[-1].module.mems[0]]
-        file = self.fd[args[0]]
         name = mems.get(args[2], args[3]).decode()
         wasm_name = os.path.normpath(os.path.join(file.wasm_name, name))
         host_name = os.path.normpath(os.path.join(file.host_name, name))
@@ -1210,11 +1212,10 @@ class Preview1:
             raise e
         rights_base = args[5]
         rights_root = args[6]
-        # Drectory does not have the seek right.
+        # Directory does not have the seek right.
         if os.path.isdir(host_fd):
             void = self.RIGHTS_FD_SEEK
             rights_base &= ~void
-            rights_root &= ~void
         # Files shouldn't have rights for path_* syscalls even if manually given.
         if os.path.isfile(host_fd):
             void = sum([
