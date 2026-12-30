@@ -749,6 +749,8 @@ class Preview1:
             return [self.ERRNO_ISDIR]
         if self.help_perm(args[0], self.RIGHTS_FD_READ):
             return [self.ERRNO_NOTCAPABLE]
+        if self.help_perm(args[0], self.RIGHTS_FD_SEEK):
+            return [self.ERRNO_NOTCAPABLE]
         mems = m.store.mems[m.stack.frame[-1].module.mems[0]]
         file = self.fd[args[0]]
         iovs_ptr = args[1]
@@ -798,6 +800,8 @@ class Preview1:
         if self.help_idir(args[0]):
             return [self.ERRNO_ISDIR]
         if self.help_perm(args[0], self.RIGHTS_FD_WRITE):
+            return [self.ERRNO_NOTCAPABLE]
+        if self.help_perm(args[0], self.RIGHTS_FD_SEEK):
             return [self.ERRNO_NOTCAPABLE]
         mems = m.store.mems[m.stack.frame[-1].module.mems[0]]
         file = self.fd[args[0]]
